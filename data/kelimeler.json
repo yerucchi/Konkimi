@@ -2,24 +2,7 @@
   "meta": {
     "dil": "Konca",
     "surum": 1,
-    "guncelleme": "2026-12-19T18:54:11.381Z"
+    "guncelleme": "2026-12-19T18:54:15.349Z"
   },
-  "kelimeler": [
-    {
-      "id": "w-ornek2",
-      "konca": "Ūla",
-      "turkce": [
-        "yol"
-      ],
-      "tur": "isim",
-      "koken": "Örnek kayıt",
-      "es_anlamlilar": [
-        "ẞəna"
-      ],
-      "etiketler": [
-        "doğa"
-      ],
-      "taslak": false
-    }
-  ]
+  "kelimeler": []
 }
