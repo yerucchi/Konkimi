@@ -1,7 +1,25 @@
 {
-  "meta": { "dil": "Konca", "surum": 1, "guncelleme": "2026-12-19T00:00:00.000Z" },
+  "meta": {
+    "dil": "Konca",
+    "surum": 1,
+    "guncelleme": "2026-12-19T18:54:11.381Z"
+  },
   "kelimeler": [
-    { "id": "w-ornek1", "konca": "Sälam", "turkce": ["merhaba", "selam"], "tur": "ünlem", "telaffuz": "sa-lam", "anlam": "Biriyle karşılaşınca söylenen selamlama sözü.", "ornekler": [{ "konca": "Sälam, nasılsın?", "turkce": "Merhaba, nasılsın?" }], "etiketler": ["günlük"], "taslak": false },
-    { "id": "w-ornek2", "konca": "Ūla", "turkce": ["yol"], "tur": "isim", "koken": "Örnek kayıt", "es_anlamlilar": ["ẞəna"], "etiketler": ["doğa"], "taslak": false }
+    {
+      "id": "w-ornek2",
+      "konca": "Ūla",
+      "turkce": [
+        "yol"
+      ],
+      "tur": "isim",
+      "koken": "Örnek kayıt",
+      "es_anlamlilar": [
+        "ẞəna"
+      ],
+      "etiketler": [
+        "doğa"
+      ],
+      "taslak": false
+    }
   ]
 }
