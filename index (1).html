@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Konca Sözlük</title><meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="style.css"></head><body>
+<header class="ust"><div class="sar"><span class="logo">Konca Sözlük</span>
+<nav><a href="#ana" id="n-ana">Ana sayfa</a><a href="#sozluk" id="n-sozluk">Sözlük</a></nav></div></header>
+<main class="sar">
+<section id="ana">
+ <div class="bolum"><input id="q" class="arama" type="search" placeholder="Türkçe ya da Konca bir kelime ara" autocomplete="off" aria-label="Ara"><div id="sonuc"></div></div>
+ <div class="bolum" id="gunBlok"><h2>Günün kelimesi</h2><div class="gun" id="gun" tabindex="0" role="button"></div></div>
+ <div class="bolum"><button class="btn ikinci" id="rastgele">Rastgele bir kelime</button> <span class="soluk" id="say"></span></div>
+</section>
+<section id="sozluk" hidden>
+ <div class="araclar">
+  <select id="yon" aria-label="Sıralama"><option value="konca">Konca → Türkçe (Konca sırası)</option><option value="turkce">Türkçe → Konca (Türkçe sırası)</option></select>
+  <select id="tur" aria-label="Tür"><option value="">Tüm türler</option></select>
+  <select id="etk" aria-label="Etiket"><option value="">Tüm etiketler</option></select>
+ </div>
+ <div class="harfler" id="harfler"></div>
+ <div id="liste"></div>
+</section>
+</main>
+<dialog id="dlg"><div id="dlgIc"></div><p><button class="btn ikinci" id="kapat">Kapat</button></p></dialog>
+<script src="common.js"></script>
+<script>
+let K=[], yon="konca", harf="";
+const dlg=$("#dlg");
+const dizi=a=>(a&&a.length)?a:null;
+function satir(h,s,id,tip){return `<button class="sat" data-id="${esc(id)}"><span class="kw ${tip=="k"?"k":""}">${esc(h)}</span><span class="soluk">${esc(s)}</span></button>`}
+function detay(w){
+ const d=[];const f=(a,b)=>{if(b)d.push(`<dt>${a}</dt><dd>${b}</dd>`)};
+ f("Türkçesi",esc((w.turkce||[]).join(", ")));
+ f("Anlamı",esc(w.anlam));
+ f("Eş anlamlılar",dizi(w.es_anlamlilar)&&esc(w.es_anlamlilar.join(", ")));
+ f("Zıt anlamlılar",dizi(w.zit_anlamlilar)&&esc(w.zit_anlamlilar.join(", ")));
+ f("Çekimler",esc(w.cekimler));
+ f("Kökeni",esc(w.koken));
+ f("Örnekler",dizi(w.ornekler)&&w.ornekler.map(o=>`<div class="ornek"><i>${esc(o.konca)}</i><br><span class="soluk">${esc(o.turkce)}</span></div>`).join(""));
+ f("Not",esc(w.not));
+ const alt=[w.tur,w.telaffuz&&"/"+w.telaffuz+"/"].filter(Boolean).map(esc).join(" · ");
+ return `<h1 class="kw">${esc(w.konca)}</h1>${alt?`<div class="soluk">${alt}</div>`:""}<dl class="d">${d.join("")}</dl>${dizi(w.etiketler)?`<p>${w.etiketler.map(t=>`<span class="etiket">${esc(t)}</span>`).join("")}</p>`:""}`;
+}
+function ac(id){const w=K.find(x=>x.id===id);if(!w)return;$("#dlgIc").innerHTML=detay(w);dlg.showModal()}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(b)ac(b.dataset.id)});
+$("#kapat").onclick=()=>dlg.close();
+dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
+function ara(){
+ const q=up($("#q").value.trim()),o=$("#sonuc");if(!q){o.innerHTML="";return}
+ const r=[];
+ K.forEach(w=>{
+  const kk=up(w.konca);let p=null;
+  if(kk===q)p=0;else if(kk.startsWith(q))p=1;else if(kk.includes(q))p=3;
+  (w.turkce||[]).forEach(t=>{const tt=up(t);let s=tt===q?0:tt.startsWith(q)?1:tt.includes(q)?3:null;if(s!==null&&(p===null||s<p))p=s});
+  if(p!==null)r.push([p,w]);
+ });
+ r.sort((a,b)=>a[0]-b[0]||cmpKonca(a[1].konca,b[1].konca));
+ o.innerHTML=r.length?r.map(([,w])=>satir(w.konca,(w.turkce||[]).join(", "),w.id,"k")).join(""):`<div class="bos">Sonuç yok. Yazımı kontrol et ya da başka bir kelime dene.</div>`;
+}
+function gunun(){
+ if(!K.length){$("#gunBlok").hidden=true;return}
+ const t=new Date().toISOString().slice(0,10);let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;
+ const w=K[h%K.length],g=$("#gun");g.dataset.id=w.id;
+ g.innerHTML=`<p class="kw">${esc(w.konca)}</p><div>${esc((w.turkce||[]).join(", "))}</div>${w.anlam?`<div class="soluk">${esc(w.anlam)}</div>`:""}`;
+}
+function liste(){
+ const tur=$("#tur").value,etk=$("#etk").value;
+ let r=K.filter(w=>(!tur||w.tur===tur)&&(!etk||(w.etiketler||[]).includes(etk)))
+  .flatMap(w=>yon==="konca"?[{h:w.konca,s:(w.turkce||[]).join(", "),w,t:"k"}]:(w.turkce||[]).map(t=>({h:t,s:w.konca,w,t:"t"})));
+ const harfSet=[...new Set(r.map(x=>ilkHarf(x.h)))];
+ const sirala=yon==="konca"?cmpKonca:cmpTurkce;
+ const alfabe=yon==="konca"?KONCA:TURKCE;
+ harfSet.sort((a,b)=>{const i=alfabe.indexOf(a),j=alfabe.indexOf(b);return(i<0?99:i)-(j<0?99:j)});
+ if(harf&&!harfSet.includes(harf))harf="";
+ $("#harfler").innerHTML=harfSet.length?`<button data-h="" class="${harf?"":"on"}">Tümü</button>`+harfSet.map(h=>`<button data-h="${esc(h)}" class="${h===harf?"on":""}">${esc(h)}</button>`).join(""):"";
+ if(harf)r=r.filter(x=>ilkHarf(x.h)===harf);
+ r.sort((a,b)=>sirala(a.h,b.h));
+ $("#liste").innerHTML=r.length?r.map(x=>satir(x.h,x.s,x.w.id,x.t)).join(""):`<div class="bos">Bu filtreyle eşleşen kelime yok.</div>`;
+}
+$("#harfler").addEventListener("click",e=>{const b=e.target.closest("button");if(b){harf=b.dataset.h;liste()}});
+$("#yon").onchange=e=>{yon=e.target.value;harf="";liste()};
+$("#tur").onchange=liste;$("#etk").onchange=liste;$("#q").oninput=ara;
+$("#rastgele").onclick=()=>{if(K.length)ac(K[Math.floor(Math.random()*K.length)].id)};
+function sayfa(){const s=location.hash==="#sozluk"?"sozluk":"ana";$("#ana").hidden=s!=="ana";$("#sozluk").hidden=s!=="sozluk";
+ $("#n-ana").className=s==="ana"?"on":"";$("#n-sozluk").className=s==="sozluk"?"on":""}
+addEventListener("hashchange",sayfa);
+veriYukle().then(d=>{
+ K=(d.kelimeler||[]).filter(w=>!w.taslak);
+ $("#say").textContent=K.length+" kelime";
+ const turler=[...new Set(K.map(w=>w.tur).filter(Boolean))].sort(cmpTurkce);
+ const etk=[...new Set(K.flatMap(w=>w.etiketler||[]))].sort(cmpTurkce);
+ $("#tur").insertAdjacentHTML("beforeend",turler.map(t=>`<option>${esc(t)}</option>`).join(""));
+ $("#etk").insertAdjacentHTML("beforeend",etk.map(t=>`<option>${esc(t)}</option>`).join(""));
+ gunun();liste();sayfa();
+}).catch(e=>{$("#sonuc").innerHTML=`<div class="bos">Sözlük yüklenemedi: ${esc(e.message)}</div>`});
+sayfa();
+</script></body></html>

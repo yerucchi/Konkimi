@@ -1,0 +1,46 @@
+@import url("https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap");
+:root{--bg:#e8edef;--kart:#f7f9fa;--ink:#14232b;--soluk:#55666e;--cizgi:#c9d3d7;--vurgu:#0e5a64;--konca:#4b3a8c;--ok:#1f7a4d;--hata:#b3261e}
+@media(prefers-color-scheme:dark){:root{--bg:#10191d;--kart:#17242a;--ink:#e6eef1;--soluk:#93a5ad;--cizgi:#2b3d45;--vurgu:#5cc3cf;--konca:#b7a8ff;--ok:#6fd39c;--hata:#ff8a80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Source Sans 3",system-ui,sans-serif}
+.serif,h1,h2,.kw{font-family:"Source Serif 4",Georgia,serif}
+.sar{max-width:760px;margin:0 auto;padding:16px}
+header.ust{border-bottom:1px solid var(--cizgi);background:var(--kart)}
+header.ust .sar{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px}
+.logo{font:600 24px "Source Serif 4",Georgia,serif;color:var(--konca)}
+nav a,nav button{font:inherit;color:var(--soluk);background:none;border:0;padding:6px 10px;cursor:pointer;text-decoration:none;border-bottom:2px solid transparent}
+nav a.on{color:var(--ink);border-color:var(--vurgu)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--vurgu);outline-offset:2px}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--kart);border:1px solid var(--cizgi);border-radius:6px;padding:9px 11px;width:100%}
+textarea{min-height:70px;resize:vertical}
+.btn{font:600 16px "Source Sans 3",sans-serif;background:var(--vurgu);color:var(--bg);border:0;border-radius:6px;padding:9px 16px;cursor:pointer}
+.btn.ikinci{background:none;color:var(--ink);border:1px solid var(--cizgi)}
+.btn.tehlike{background:none;color:var(--hata);border:1px solid var(--hata)}
+.arama{font-size:20px;padding:14px 16px}
+.bolum{margin:28px 0}
+h2{font-size:22px;margin:0 0 10px}
+.gun{background:var(--kart);border-left:5px solid var(--konca);padding:16px 18px;border-radius:0 8px 8px 0;cursor:pointer}
+.gun .kw{font-size:34px;color:var(--konca);margin:0}
+.soluk{color:var(--soluk)}
+.sat{display:flex;gap:12px;align-items:baseline;justify-content:space-between;padding:10px 4px;border-bottom:1px solid var(--cizgi);cursor:pointer;width:100%;background:none;border-left:0;border-right:0;border-top:0;font:inherit;color:inherit;text-align:left}
+.sat:hover{background:var(--kart)}
+.sat .kw{font-size:20px}.sat .kw.k{color:var(--konca)}
+.araclar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.araclar>*{flex:1 1 140px;width:auto}
+.harfler{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
+.harfler button{min-width:36px;padding:5px 8px;border:1px solid var(--cizgi);background:var(--kart);color:var(--ink);border-radius:5px;font:600 15px "Source Serif 4",serif;cursor:pointer}
+.harfler button.on{background:var(--vurgu);color:var(--bg);border-color:var(--vurgu)}
+.etiket{display:inline-block;border:1px solid var(--cizgi);border-radius:99px;padding:1px 10px;font-size:14px;margin:0 6px 4px 0;color:var(--soluk)}
+dialog{max-width:640px;width:calc(100% - 24px);background:var(--kart);color:var(--ink);border:1px solid var(--cizgi);border-radius:10px;padding:20px}
+dialog::backdrop{background:#0008}
+dialog h1{font-size:38px;color:var(--konca);margin:0}
+dl.d{margin:14px 0 0}dl.d dt{font-weight:600;color:var(--soluk);font-size:15px;margin-top:12px}dl.d dd{margin:0}
+.ornek{border-left:3px solid var(--cizgi);padding-left:10px;margin:6px 0}
+.bos{padding:28px 8px;text-align:center;color:var(--soluk)}
+label{display:block;font-weight:600;font-size:15px;margin:12px 0 4px}
+.izgara{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.izgara{grid-template-columns:1fr}}
+.ozel button{padding:3px 9px;border:1px solid var(--cizgi);background:var(--kart);color:var(--ink);border-radius:5px;font:16px "Source Serif 4",serif;cursor:pointer;margin:0 3px 3px 0}
+.durum{position:sticky;bottom:10px;padding:10px 14px;border-radius:8px;background:var(--kart);border:1px solid var(--cizgi);margin-top:14px}
+.durum.ok{border-color:var(--ok)}.durum.hata{border-color:var(--hata)}
+details{border:1px solid var(--cizgi);border-radius:8px;padding:8px 14px;margin:14px 0;background:var(--kart)}summary{cursor:pointer;font-weight:600}

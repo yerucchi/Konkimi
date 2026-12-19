@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yönetim · Konca Sözlük</title><meta name="robots" content="noindex"><meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="style.css"></head><body>
+<header class="ust"><div class="sar"><span class="logo">Yönetim</span><nav><a href="index.html">Siteye dön</a></nav></div></header>
+<main class="sar">
+<details id="bag" open><summary>GitHub bağlantısı</summary>
+ <label for="repo">Depo (kullanici/depo-adi)</label><input id="repo" placeholder="ornek/konca-sozluk">
+ <label for="dal">Dal</label><input id="dal" value="main">
+ <label for="tok">Erişim anahtarı (token)</label><input id="tok" type="password" autocomplete="off">
+ <p class="soluk">Bu bilgiler yalnızca bu tarayıcıda saklanır.</p>
+ <button class="btn" id="baglan">Bağlan ve kelimeleri yükle</button> <button class="btn ikinci" id="cikis">Bilgileri sil</button>
+</details>
+<div id="panel" hidden>
+ <div class="araclar"><button class="btn" id="yeni">Yeni kelime</button><button class="btn ikinci" id="yedek">Yedeği indir (JSON)</button></div>
+ <input id="ara" type="search" placeholder="Kelimelerde ara" aria-label="Ara"><div id="liste"></div>
+</div>
+<form id="form" hidden>
+ <h2 id="baslik">Yeni kelime</h2>
+ <p class="ozel soluk">Özel harfler: <span id="ozel"></span></p>
+ <div class="izgara"><div><label for="f-konca">Konca *</label><input id="f-konca" required></div>
+ <div><label for="f-turkce">Türkçe karşılıklar * (virgülle ayır)</label><input id="f-turkce" required></div></div>
+ <label><input type="checkbox" id="f-taslak" style="width:auto"> Taslak (sitede görünmesin)</label>
+ <details><summary>Ayrıntılar (isteğe bağlı)</summary>
+  <div class="izgara"><div><label for="f-tur">Tür</label><select id="f-tur"><option value="">Seçilmedi</option></select></div>
+  <div><label for="f-telaffuz">Telaffuz</label><input id="f-telaffuz"></div></div>
+  <label for="f-anlam">Anlamı</label><textarea id="f-anlam"></textarea>
+  <div class="izgara"><div><label for="f-es">Eş anlamlılar (virgülle)</label><input id="f-es"></div>
+  <div><label for="f-zit">Zıt anlamlılar (virgülle)</label><input id="f-zit"></div></div>
+  <label for="f-cekim">Çekim / çoğul biçimleri</label><input id="f-cekim">
+  <label for="f-koken">Kökeni</label><input id="f-koken">
+  <label for="f-orn">Örnek cümleler (her satır: Konca cümle | Türkçe çevirisi)</label><textarea id="f-orn"></textarea>
+  <label for="f-etk">Etiketler (virgülle)</label><input id="f-etk">
+  <label for="f-not">Not</label><textarea id="f-not"></textarea>
+ </details>
+ <button class="btn" type="submit">Kaydet</button> <button class="btn ikinci" type="button" id="vazgec">Vazgeç</button>
+</form>
+<div class="durum" id="durum" hidden></div>
+</main>
+<script src="common.js"></script>
+<script>
+let D=null,sha=null,duzen=null,odak=null;
+const L=localStorage;
+const cfg=()=>({repo:$("#repo").value.trim(),dal:$("#dal").value.trim()||"main",tok:$("#tok").value.trim()});
+function durum(m,t=""){const d=$("#durum");d.hidden=!m;d.textContent=m;d.className="durum "+t}
+const liste=s=>s.split(",").map(x=>x.trim()).filter(Boolean);
+$("#f-tur").insertAdjacentHTML("beforeend",TURLER.map(t=>`<option>${t}</option>`).join(""));
+$("#ozel").innerHTML=["Ä","ä","Ə","ə","Ğ","ğ","Î","î","Ū","ū","ẞ","ß"].map(c=>`<button type="button">${c}</button>`).join("");
+document.addEventListener("focusin",e=>{if(e.target.matches("#form input:not([type=checkbox]),#form textarea"))odak=e.target});
+$("#ozel").addEventListener("mousedown",e=>e.preventDefault());
+$("#ozel").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!odak)return;const s=odak.selectionStart??odak.value.length;odak.setRangeText(b.textContent,s,odak.selectionEnd??s,"end");odak.focus()});
+// GitHub API
+const url=(c,p)=>`https://api.github.com/repos/${c.repo}/contents/${p}`;
+const baslik=c=>({Authorization:"Bearer "+c.tok,Accept:"application/vnd.github+json"});
+const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,"")),c=>c.charCodeAt(0)));
+function b64e(s){const b=new TextEncoder().encode(s);let o="";for(let i=0;i<b.length;i+=8192)o+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(o)}
+async function yukle(){
+ const c=cfg();if(!c.repo||!c.tok){durum("Depo adını ve anahtarı gir.","hata");return}
+ durum("Yükleniyor…");
+ try{
+  const r=await fetch(url(c,"data/kelimeler.json")+"?ref="+encodeURIComponent(c.dal),{headers:baslik(c),cache:"no-store"});
+  if(!r.ok)throw new Error(r.status===401?"Anahtar geçersiz.":r.status===404?"Depo ya da data/kelimeler.json bulunamadı.":"Hata "+r.status);
+  const j=await r.json();sha=j.sha;D=JSON.parse(b64d(j.content));
+  L.setItem("konca-cfg",JSON.stringify({repo:c.repo,dal:c.dal,tok:c.tok}));
+  $("#bag").open=false;$("#panel").hidden=false;durum("");ciz();
+ }catch(e){durum(e.message,"hata")}
+}
+async function kaydet(mesaj){
+ const c=cfg();D.meta.guncelleme=new Date().toISOString();
+ durum("Kaydediliyor…");
+ const r=await fetch(url(c,"data/kelimeler.json"),{method:"PUT",headers:baslik(c),body:JSON.stringify({message:mesaj,content:b64e(JSON.stringify(D,null,2)+"\n"),sha,branch:c.dal})});
+ if(!r.ok){durum(r.status===409?"Dosya başka yerden değişmiş. Sayfayı yenileyip tekrar bağlan.":"Kaydedilemedi (hata "+r.status+"). Anahtarın bu depoya yazma izni var mı?","hata");return false}
+ sha=(await r.json()).content.sha;durum("Kaydedildi. Sitede görünmesi 1-2 dakika sürebilir.","ok");return true;
+}
+function ciz(){
+ const q=up($("#ara").value.trim());
+ const r=D.kelimeler.filter(w=>!q||up(w.konca).includes(q)||(w.turkce||[]).some(t=>up(t).includes(q))).sort((a,b)=>cmpKonca(a.konca,b.konca));
+ $("#liste").innerHTML=r.length?r.map(w=>`<div class="sat" style="cursor:default"><span><span class="kw k">${esc(w.konca)}</span> <span class="soluk">${esc((w.turkce||[]).join(", "))}${w.taslak?" · taslak":""}</span></span><span><button class="btn ikinci" data-d="${esc(w.id)}">Düzenle</button> <button class="btn tehlike" data-s="${esc(w.id)}">Sil</button></span></div>`).join(""):`<div class="bos">Henüz kelime yok. “Yeni kelime” ile ilkini ekle.</div>`;
+}
+$("#ara").oninput=ciz;
+$("#liste").addEventListener("click",async e=>{
+ const d=e.target.closest("[data-d]"),s=e.target.closest("[data-s]");
+ if(d)form(D.kelimeler.find(w=>w.id===d.dataset.d));
+ if(s){const w=D.kelimeler.find(x=>x.id===s.dataset.s);if(!confirm(`“${w.konca}” silinsin mi?`))return;
+  const eski=D.kelimeler;D.kelimeler=eski.filter(x=>x!==w);if(await kaydet("Sil: "+w.konca))ciz();else D.kelimeler=eski}
+});
+const A=["konca","turkce","tur","telaffuz","anlam","es","zit","cekim","koken","orn","etk","not"];
+function form(w){
+ duzen=w||null;$("#baslik").textContent=w?"Kelimeyi düzenle":"Yeni kelime";$("#form").hidden=false;$("#panel").hidden=true;
+ const v=w||{};
+ $("#f-konca").value=v.konca||"";$("#f-turkce").value=(v.turkce||[]).join(", ");$("#f-taslak").checked=!!v.taslak;
+ $("#f-tur").value=v.tur||"";$("#f-telaffuz").value=v.telaffuz||"";$("#f-anlam").value=v.anlam||"";
+ $("#f-es").value=(v.es_anlamlilar||[]).join(", ");$("#f-zit").value=(v.zit_anlamlilar||[]).join(", ");
+ $("#f-cekim").value=v.cekimler||"";$("#f-koken").value=v.koken||"";
+ $("#f-orn").value=(v.ornekler||[]).map(o=>o.konca+" | "+o.turkce).join("\n");
+ $("#f-etk").value=(v.etiketler||[]).join(", ");$("#f-not").value=v.not||"";
+ $("#f-konca").focus();
+}
+$("#yeni").onclick=()=>form(null);
+$("#vazgec").onclick=()=>{$("#form").hidden=true;$("#panel").hidden=false};
+$("#form").onsubmit=async e=>{
+ e.preventDefault();
+ const w={id:duzen?duzen.id:"w-"+Date.now().toString(36),konca:$("#f-konca").value.trim(),turkce:liste($("#f-turkce").value)};
+ const ekle=(k,v)=>{if(Array.isArray(v)?v.length:v)w[k]=v};
+ ekle("tur",$("#f-tur").value);ekle("telaffuz",$("#f-telaffuz").value.trim());ekle("anlam",$("#f-anlam").value.trim());
+ ekle("es_anlamlilar",liste($("#f-es").value));ekle("zit_anlamlilar",liste($("#f-zit").value));
+ ekle("cekimler",$("#f-cekim").value.trim());ekle("koken",$("#f-koken").value.trim());
+ ekle("ornekler",$("#f-orn").value.split("\n").map(s=>s.trim()).filter(Boolean).map(s=>{const[a,...b]=s.split("|");return{konca:a.trim(),turkce:b.join("|").trim()}}));
+ ekle("etiketler",liste($("#f-etk").value));ekle("not",$("#f-not").value.trim());
+ if($("#f-taslak").checked)w.taslak=true;
+ w.eklenme=duzen?.eklenme||new Date().toISOString().slice(0,10);
+ const eski=[...D.kelimeler];
+ if(duzen)D.kelimeler[D.kelimeler.indexOf(duzen)]=w;else D.kelimeler.push(w);
+ if(await kaydet((duzen?"Düzenle: ":"Ekle: ")+w.konca)){$("#form").hidden=true;$("#panel").hidden=false;ciz()}else D.kelimeler=eski;
+};
+$("#yedek").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,2)],{type:"application/json"}));a.download="kelimeler-"+new Date().toISOString().slice(0,10)+".json";a.click()};
+$("#baglan").onclick=yukle;
+$("#cikis").onclick=()=>{L.removeItem("konca-cfg");$("#tok").value="";durum("Bilgiler bu tarayıcıdan silindi.")};
+try{const s=JSON.parse(L.getItem("konca-cfg")||"null");if(s){$("#repo").value=s.repo;$("#dal").value=s.dal;$("#tok").value=s.tok;yukle()}}catch(e){}
+</script></body></html>
