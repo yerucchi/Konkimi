@@ -1,6 +1,6 @@
 @import url("https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap");
-:root{--bg:#e8edef;--kart:#f7f9fa;--ink:#14232b;--soluk:#55666e;--cizgi:#c9d3d7;--vurgu:#0e5a64;--konca:#4b3a8c;--ok:#1f7a4d;--hata:#b3261e}
-@media(prefers-color-scheme:dark){:root{--bg:#10191d;--kart:#17242a;--ink:#e6eef1;--soluk:#93a5ad;--cizgi:#2b3d45;--vurgu:#5cc3cf;--konca:#b7a8ff;--ok:#6fd39c;--hata:#ff8a80}}
+:root{--bg:#f1ecfa;--kart:#fcfbff;--ink:#2a2338;--soluk:#675f7c;--cizgi:#d8cded;--vurgu:#6a4bb5;--konca:#5a3ea3;--btnyazi:#fff;--ok:#1f7a4d;--hata:#b3261e}
+@media(prefers-color-scheme:dark){:root{--bg:#19142a;--kart:#231c38;--ink:#ece7f8;--soluk:#a89fc0;--cizgi:#3a3058;--vurgu:#b79cff;--konca:#cbb9ff;--btnyazi:#1b1230;--ok:#6fd39c;--hata:#ff8a80}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Source Sans 3",system-ui,sans-serif}
 .serif,h1,h2,.kw{font-family:"Source Serif 4",Georgia,serif}
@@ -13,7 +13,7 @@ nav a.on{color:var(--ink);border-color:var(--vurgu)}
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--vurgu);outline-offset:2px}
 input,select,textarea{font:inherit;color:var(--ink);background:var(--kart);border:1px solid var(--cizgi);border-radius:6px;padding:9px 11px;width:100%}
 textarea{min-height:70px;resize:vertical}
-.btn{font:600 16px "Source Sans 3",sans-serif;background:var(--vurgu);color:var(--bg);border:0;border-radius:6px;padding:9px 16px;cursor:pointer}
+.btn{font:600 16px "Source Sans 3",sans-serif;background:var(--vurgu);color:var(--btnyazi);border:0;border-radius:6px;padding:9px 16px;cursor:pointer}
 .btn.ikinci{background:none;color:var(--ink);border:1px solid var(--cizgi)}
 .btn.tehlike{background:none;color:var(--hata);border:1px solid var(--hata)}
 .arama{font-size:20px;padding:14px 16px}
@@ -29,7 +29,7 @@ h2{font-size:22px;margin:0 0 10px}
 .araclar>*{flex:1 1 140px;width:auto}
 .harfler{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
 .harfler button{min-width:36px;padding:5px 8px;border:1px solid var(--cizgi);background:var(--kart);color:var(--ink);border-radius:5px;font:600 15px "Source Serif 4",serif;cursor:pointer}
-.harfler button.on{background:var(--vurgu);color:var(--bg);border-color:var(--vurgu)}
+.harfler button.on{background:var(--vurgu);color:var(--btnyazi);border-color:var(--vurgu)}
 .etiket{display:inline-block;border:1px solid var(--cizgi);border-radius:99px;padding:1px 10px;font-size:14px;margin:0 6px 4px 0;color:var(--soluk)}
 dialog{max-width:640px;width:calc(100% - 24px);background:var(--kart);color:var(--ink);border:1px solid var(--cizgi);border-radius:10px;padding:20px}
 dialog::backdrop{background:#0008}
